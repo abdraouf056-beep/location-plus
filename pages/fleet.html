@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flotte | Location Plus</title>
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container nav-row">
+      <a href="../index.html" class="brand">
+  <img src="../assets/images/logo.png" alt="Location Plus" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" />
+  <span style="display:none;font-weight:800;">Location <span style="color:var(--primary);">Plus</span></span>
+</a>
+
+      <nav class="nav-links">
+        <a href="../index.html">Accueil</a>
+        <a href="fleet.html">Flotte</a>
+        <a href="booking.html">Réserver</a>
+        <a href="admin.html">Administration</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section">
+    <h1>Notre flotte de véhicules</h1>
+    <p class="muted">Filtrez par wilaya, catégorie ou disponibilité pour lancer une réservation.</p>
+
+    <div class="search-bar">
+      <input type="search" id="searchInput" placeholder="Rechercher un modèle (ex. Clio, Tucson)..." />
+      <select id="wilayaFilter">
+        <option value="">Toutes les wilayas</option>
+        <option value="Alger">Alger</option>
+        <option value="Oran">Oran</option>
+        <option value="Constantine">Constantine</option>
+        <option value="Batna">Batna</option>
+      </select>
+      <select id="categoryFilter">
+        <option value="">Toutes les catégories</option>
+        <option value="Citadine">Citadine</option>
+        <option value="SUV">SUV</option>
+        <option value="Berline">Berline</option>
+      </select>
+      <select id="statusFilter">
+        <option value="">Tous les statuts</option>
+        <option value="Disponible">Disponible</option>
+        <option value="Louée">Louée</option>
+      </select>
+      <button type="button" id="resetFilters" class="btn-secondary">Réinitialiser</button>
+    </div>
+
+    <div id="fleetGrid" class="grid" style="margin-top: 24px;"></div>
+  </main>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/pricing.js"></script>
+  <script>
+    const fleetGrid = document.getElementById("fleetGrid");
+    const searchInput = document.getElementById("searchInput");
+    const wilayaFilter = document.getElementById("wilayaFilter");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const statusFilter = document.getElementById("statusFilter");
+    const resetFilters = document.getElementById("resetFilters");
+
+    function renderFleet() {
+      const cars = getCars();
+      const q = searchInput.value.trim().toLowerCase();
+      const w = wilayaFilter.value;
+      const c = categoryFilter.value;
+      const s = statusFilter.value;
+
+      const filtered = cars.filter(
+        (car) =>
+          (!q || car.name.toLowerCase().includes(q)) &&
+          (!w || car.wilaya === w) &&
+          (!c || car.category === c) &&
+          (!s || car.status === s)
+      );
+
+      fleetGrid.innerHTML =
+        filtered
+          .map((car) => {
+            const isAvailable = car.status === "Disponible";
+            return `
+          <article class="card">
+            <img class="card-img" src="${resolveCarImage(car, true)}" alt="${car.name}" />
+            <div class="card-body">
+              <div class="card-head">
+                <h3>${car.name}</h3>
+                <span class="badge ${isAvailable ? "ok" : "busy"}">${car.status}</span>
+              </div>
+              <p>${car.category} • ${car.gearbox} • ${car.fuel}</p>
+              <p>Wilaya : ${car.wilaya}</p>
+              <p class="price">${formatDZD(car.dailyPrice)} / jour</p>
+              <small>Caution : ${formatDZD(car.deposit)}</small>
+              <div style="margin-top:auto;padding-top:10px;">
+                ${
+                  isAvailable
+                    ? `<a class="btn-secondary" style="display:inline-block;text-decoration:none;" href="booking.html?carId=${encodeURIComponent(car.id)}">Réserver ce véhicule</a>`
+                    : `<button class="btn-secondary" disabled>Indisponible</button>`
+                }
+              </div>
+            </div>
+          </article>
+        `;
+          })
+          .join("") || "<p>Aucun véhicule trouvé.</p>";
+    }
+
+    [searchInput, wilayaFilter, categoryFilter, statusFilter].forEach((el) =>
+      el.addEventListener("input", renderFleet)
+    );
+    resetFilters.addEventListener("click", () => {
+      searchInput.value = "";
+      wilayaFilter.value = "";
+      categoryFilter.value = "";
+      statusFilter.value = "";
+      renderFleet();
+    });
+    renderFleet();
+  </script>
+</body>
+</html>

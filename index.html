@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Location Plus | Location de voitures en Algérie</title>
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --surface-elevated: #f1f5f9;
+      --text: #0f172a;
+      --silver: #475569;
+      --price-silver: #047857;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+    .card-img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      background: var(--surface-elevated);
+    }
+    .card-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container nav-row">
+      <a href="index.html" class="brand">
+        <img
+          id="brandLogo"
+          src="assets/images/logo.png"
+          alt="Location Plus"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='inline';"
+        />
+        <span style="display:none;font-weight:800;">Location <span style="color:var(--primary);">Plus</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#fleet">Flotte</a>
+        <a href="pages/fleet.html">Catalogue</a>
+        <a href="pages/booking.html">Réserver</a>
+        <a href="pages/admin.html">Administration</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <h1>Déplacez-vous en toute confiance en Algérie avec Location Plus</h1>
+      <p>Réservation rapide, tarifs transparents en DZD et entretien rigoureux.</p>
+      <div class="search-bar">
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Rechercher (ex: Ibiza, Clio, Automatique...)"
+          aria-label="Rechercher un véhicule"
+        />
+        <select id="wilayaFilter">
+          <option value="">Toutes les wilayas</option>
+          <option value="Alger">Alger</option>
+          <option value="Oran">Oran</option>
+          <option value="Constantine">Constantine</option>
+          <option value="Batna">Batna</option>
+        </select>
+        <select id="categoryFilter">
+          <option value="">Toutes les catégories</option>
+          <option value="Citadine">Citadine</option>
+          <option value="SUV">SUV</option>
+          <option value="Berline">Berline</option>
+        </select>
+        <select id="statusFilter">
+          <option value="">Tous les statuts</option>
+          <option value="Disponible">Disponible</option>
+          <option value="Louée">Louée</option>
+        </select>
+        <select id="sortFilter">
+          <option value="">Tri par défaut</option>
+          <option value="priceAsc">Prix : croissant</option>
+          <option value="priceDesc">Prix : décroissant</option>
+        </select>
+        <button type="button" id="resetFilters" class="btn-secondary">Réinitialiser</button>
+      </div>
+      <div class="search-meta">
+        <span id="resultsCount">5 véhicules affichés</span>
+      </div>
+    </div>
+  </section>
+
+  <main class="container section" id="fleet">
+    <h2>Véhicules disponibles</h2>
+    <div id="carsGrid" class="grid"></div>
+  </main>
+
+  <section class="container section" id="calculator">
+    <h2>Simulateur de devis</h2>
+    <form id="quoteForm" class="quote-box">
+      <label>Véhicule
+        <select id="quoteCar"></select>
+      </label>
+      <label>Nombre de jours
+        <input type="number" id="quoteDays" min="1" value="3" required />
+      </label>
+      <label>
+        <input type="checkbox" id="quoteInsurance" checked /> Assurance tous risques (+1 200 DZD / jour)
+      </label>
+      <label>
+        <input type="checkbox" id="quoteDelivery" /> Livraison aéroport / adresse (+2 500 DZD)
+      </label>
+      <div class="quote-result">
+        <span>Total estimé :</span>
+        <strong id="quoteTotal">0 DZD</strong>
+      </div>
+    </form>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-row">
+      <div>
+        <strong>Location Plus</strong>
+        <p class="muted" id="agencyAddress" style="margin:4px 0 0;">Agence Location Plus — Batna, Algérie</p>
+      </div>
+      <div class="contact-links">
+        <a id="agencyPhone" class="contact-link" href="tel:+213550000000">Téléphone</a>
+        <a id="agencyWhatsapp" class="contact-link whatsapp" href="#" target="_blank" rel="noopener">WhatsApp</a>
+        <a id="agencyMaps" class="contact-link" href="#" target="_blank" rel="noopener">Localisation</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/pricing.js"></script>
+  <script>
+    document.querySelectorAll(".brand img").forEach((img) => {
+      if (typeof resolveLogoUrl === "function") {
+        img.src = resolveLogoUrl(false);
+      }
+    });
+  </script>
+  <script src="js/app.js"></script>
+</body>
+</html>
+
+          
+
+ 

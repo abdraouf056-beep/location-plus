@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administration | Location Plus</title>
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <style>
+    .stats-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:20px 0 28px; }
+    .stat-card { background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow); }
+    .stat-card span { display:block;color:var(--silver);font-size:0.85rem; }
+    .stat-card strong { font-size:1.4rem;color:var(--price-silver); }
+    .table-wrap { background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow-x:auto;box-shadow:var(--shadow);margin-bottom:28px; }
+    table { width:100%;border-collapse:collapse;min-width:780px; }
+    th, td { padding:12px 14px;border-bottom:1px solid var(--border);text-align:left;font-size:0.92rem; }
+    th { background:var(--surface-elevated);font-weight:700; }
+    .actions { display:flex;gap:8px;flex-wrap:wrap; }
+    .btn-sm { padding:6px 10px;font-size:0.82rem;border-radius:6px;border:1px solid var(--border);background:#ffffff;color:var(--text);cursor:pointer;font-weight:600; }
+    .contract-sheet { display:none;background:#ffffff;border:2px solid var(--border);border-radius:var(--radius);padding:28px;margin-top:24px;box-shadow:var(--shadow); }
+    .contract-sheet.active { display:block; }
+    .contract-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0; }
+    .signatures { display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:36px; }
+    .sig-box { border-top:1px dashed currentColor;padding-top:8px;font-size:0.9rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="container nav-row">
+      <a href="../index.html" class="brand">
+        <img src="../assets/images/logo.png" alt="Location Plus" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" />
+        <span style="display:none;font-weight:800;">Location <span style="color:var(--primary);">Plus</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="../index.html">Accueil</a>
+        <a href="fleet.html">Flotte</a>
+        <a href="booking.html">Réserver</a>
+        <a href="admin.html">Administration</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section">
+    <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div>
+        <h1>Tableau de bord — Administration</h1>
+        <p class="muted">Suivi de la flotte, gestion des réservations et édition des contrats.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" id="exportJsonBtn" class="btn-secondary">Exporter JSON</button>
+        <label class="btn-secondary" style="cursor:pointer;margin:0;">
+          Importer JSON
+          <input type="file" id="importJsonInput" accept="application/json,.json" hidden />
+        </label>
+        <button type="button" id="resetDemoBtn" class="btn-secondary">Réinitialiser les données démo</button>
+      </div>
+    </div>
+
+    <section class="stats-grid no-print">
+      <div class="stat-card"><span>Véhicules totaux</span><strong id="statTotalCars">0</strong></div>
+      <div class="stat-card"><span>Disponibles</span><strong id="statAvailable">0</strong></div>
+      <div class="stat-card"><span>Loués</span><strong id="statRented">0</strong></div>
+      <div class="stat-card"><span>Chiffre d'affaires estimé</span><strong id="statRevenue">0 DZD</strong></div>
+    </section>
+
+    <h2 class="no-print">Réservations & Contrats</h2>
+    <div class="table-wrap no-print">
+      <table>
+        <thead>
+          <tr>
+            <th>Réf.</th><th>Client</th><th>Véhicule</th><th>Période</th>
+            <th>Total</th><th>Caution</th><th>Statut</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="bookingsBody"></tbody>
+      </table>
+    </div>
+
+    <h2 class="no-print">État de la flotte</h2>
+    <div class="table-wrap no-print">
+      <table>
+        <thead>
+          <tr>
+            <th>Véhicule</th><th>Catégorie</th><th>Wilaya</th><th>Tarif / jour</th><th>Statut</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="fleetBody"></tbody>
+      </table>
+    </div>
+
+    <section id="contractSheet" class="contract-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+        <div>
+          <h2 style="margin-bottom:4px;">CONTRAT DE LOCATION DE VÉHICULE</h2>
+          <p class="muted" style="margin:0;">Location Plus — Algérie</p>
+        </div>
+        <div style="text-align:right;">
+          <div>Réf. : <strong id="cRef">-</strong></div>
+          <div>Date : <strong id="cDate">-</strong></div>
+        </div>
+      </div>
+
+      <div class="contract-grid">
+        <div><strong>Locataire</strong><p id="cClient" style="margin:4px 0 0;"></p></div>
+        <div><strong>Véhicule & Wilaya</strong><p id="cCar" style="margin:4px 0 0;"></p></div>
+        <div><strong>Durée & Dates</strong><p id="cDates" style="margin:4px 0 0;"></p></div>
+        <div><strong>Montants & Options</strong><p id="cPricing" style="margin:4px 0 0;"></p></div>
+      </div>
+
+      <p class="muted" style="font-size:0.88rem;">
+        Le locataire reconnaît avoir pris possession du véhicule en bon état général et s'engage à respecter le code de la route en vigueur en Algérie ainsi que les conditions d'assurance sélectionnées.
+      </p>
+
+      <div class="signatures">
+        <div class="sig-box">Signature de l'agence (Location Plus)</div>
+        <div class="sig-box">Signature du locataire</div>
+      </div>
+
+      <div class="no-print" style="margin-top:20px;display:flex;gap:10px;">
+        <button type="button" class="btn-secondary" onclick="window.print()">Imprimer le contrat</button>
+        <button type="button" class="btn-secondary" id="closeContractBtn">Fermer</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/pricing.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>
+
+
+    

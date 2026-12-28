@@ -1,0 +1,21 @@
+:root {
+  --bg: #ffffff;
+  --surface: #f8fafc;
+  --surface-elevated: #f1f5f9;
+  --text: #0f172a;
+  --silver: #475569;
+  --price-silver: #047857;
+  --primary: #10b981;
+  --primary-hover: #059669;
+  --primary-glow: rgba(16, 185, 129, 0.22);
+  --ok-bg: #dcfce7;
+  --ok-text: #166534;
+  --busy-bg: #fee2e2;
+  --busy-text: #991b1b;
+  --border: #e2e8f0;
+  --radius: 14px;
+  --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+
+
